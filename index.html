@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{background:#160b2e;color:#fff;font-family:sans-serif;padding:16px}select,button{width:100%;padding:15px;margin:8px 0;border-radius:14px;border:0;font-size:17px}button{background:#7c3aed;color:#fff;font-weight:bold}#r{text-align:center;font-size:34px;font-weight:bold;margin:22px}.v{display:flex;justify-content:space-between;background:#241047;padding:10px;margin:6px 0;border-radius:10px}</style>
+<h2>📊 Pocket Signal</h2>
+<select id="pair"></select>
+<select id="tf"><option value="5">5 ثواني</option><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="60" selected>1 دقيقة</option><option value="120">2 دقيقة</option><option value="300">5 دقائق</option><option value="900">15 دقيقة</option><option value="1800">30 دقيقة</option></select>
+<button onclick="go()">تحليل / إشارة جديدة</button><div id="r"></div><div id="votes"></div>
+<script>
+fetch('/api/pairs').then(r=>r.json()).then(a=>pair.innerHTML=a.map(x=>`<option>${x}</option>`).join(''));
+async function go(){r.textContent='جاري التحليل...';votes.innerHTML='';
+let d=await(await fetch(`/api/signal?pair=${encodeURIComponent(pair.value)}&tf=${tf.value}`)).json();
+if(d.error){r.textContent='خطأ، جرّب مرة ثانية';return}
+r.innerHTML=(d.signal=='BUY'?'🟢 صعود BUY':'🔴 هبوط SELL')+`<div style="font-size:16px">${d.pair} • ${d.price}</div>`;
+votes.innerHTML=d.votes.map(v=>`<div class="v"><span>${v.name}</span><b>${v.dir=='BUY'?'🟢 BUY':'🔴 SELL'}</b></div>`).join('');}
+</script>
